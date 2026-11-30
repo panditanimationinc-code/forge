@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>Velvet Club</title>
+<title>Velvet Club</title><link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
 <style>
@@ -727,7 +727,7 @@ const door=new THREE.Group();door.position.set(-.47,.675,.41);fridge.add(door);{
  const hdl=new THREE.Mesh(new THREE.BoxGeometry(.05,.5,.05),goldM);hdl.position.set(.85,0,.03);door.add(hdl)}
 ['🥤','🧃','🍾'].forEach((e,i)=>{const s=emojiSprite(e,.32);s.position.set(-.25+i*.25,.6,.3);fridge.add(s)});
 const robo=new THREE.Group();robo.position.set(-3.2,1.2,-10.1);scene.add(robo);
-{robo.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.6,16),toon(0xfff6e8)),{position:new THREE.Vector3(0,.4,0)}));
+{const rb=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.6,16),toon(0xfff6e8));rb.position.y=.4;robo.add(rb);
  const dome=new THREE.Mesh(new THREE.SphereGeometry(.28,16,10,0,Math.PI*2,0,Math.PI/2),toon(C.cy));dome.position.y=.7;robo.add(dome);
  for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),bas(C.lime));e.position.set(s*.1,.82,.22);robo.add(e)}
  const an=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.3,6),metal);an.position.y=1.05;robo.add(an);const tip=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),bas(C.mag));tip.position.y=1.2;robo.add(tip)}
