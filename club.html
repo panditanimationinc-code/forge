@@ -49,6 +49,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
  <label>TikTok username<input id="su" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
  <label>DJ name (big screen)<input id="sd" autocomplete="off" maxlength="22"></label>
  <label>DJ photo<span id="ph"><img id="pv" alt=""><input id="sf" type="file" accept="image/*"></span></label>
+ <label>DJ voice<span id="ph"><select id="sv" style="flex:1;min-width:0"></select><button type="button" id="tv" style="font:14px system-ui;padding:12px;background:#22E4FF">▶ Test</button></span></label>
  <label>Connection<select id="sp"><option value="euler">Euler Stream (free tier)</option><option value="tiktool">TikTool (7-day trial)</option></select></label>
  <label>API key (optional)<input id="sk" type="password" autocomplete="off"></label>
  <button>OPEN THE CLUB</button>
@@ -281,9 +282,15 @@ const STY=[
  {n:'HOUSE',bpm:124,sw:.04,ch:[{r:41,v:[56,60,63,67]},{r:37,v:[56,60,61,65]},{r:39,v:[55,58,63,67]},{r:36,v:[55,58,60,63]}],
   hook:[[[0,3],[2,2],[4,3],[6,1],[8,3],[10,2],[12,0],[14,1]],[[0,2],[3,3],[6,1],[8,2],[11,3],[14,2]]]},
  {n:'AFROBEATS',bpm:104,sw:.12,ch:[{r:46,v:[58,62,65,69]},{r:43,v:[58,62,65,67]},{r:39,v:[58,62,63,67]},{r:41,v:[57,60,65,69]}],
-  hook:[[[0,3],[3,2],[5,3],[8,1],[10,2],[13,0]],[[0,1],[2,2],[6,3],[9,2],[12,1],[14,0]]]}];
+  hook:[[[0,3],[3,2],[5,3],[8,1],[10,2],[13,0]],[[0,1],[2,2],[6,3],[9,2],[12,1],[14,0]]]},
+ {n:'JERSEY CLUB',bpm:140,sw:0,ch:[{r:44,v:[56,60,63,67]},{r:41,v:[56,60,65,68]},{r:39,v:[55,58,63,67]},{r:46,v:[58,62,65,70]}],
+  hook:[[[0,3],[4,2],[8,3],[12,1]],[[0,2],[6,3],[10,1],[14,0]]]},
+ {n:'DISCO FUNK',bpm:118,sw:.05,ch:[{r:45,v:[60,64,67,72]},{r:50,v:[62,65,69,72]},{r:43,v:[59,62,67,71]},{r:48,v:[60,64,67,71]}],
+  hook:[[[0,3],[2,2],[6,3],[8,2],[10,1],[14,0]],[[0,1],[3,2],[6,3],[9,2],[12,3],[14,2]]]},
+ {n:'DANCEHALL',bpm:98,sw:.08,ch:[{r:42,v:[57,61,64,69]},{r:47,v:[59,62,66,71]},{r:45,v:[57,61,64,68]},{r:40,v:[56,59,64,68]}],
+  hook:[[[0,2],[3,3],[6,2],[10,1],[13,0]],[[0,3],[2,2],[7,1],[10,2],[12,3]]]}];
 let tr=0,fmt=null;
-const BARS=24,beatQ=[],LOG=[3,6,10,11,14],DEM=[3,6,11,14],PLK=[0,3,6,8,11,14];let si=0,bar=0,st=0,nextT=0,gB=0,sb=0,bars=24;const dropQ=[];
+const BARS=24,beatQ=[],LOG=[3,6,10,11,14],DEM=[3,6,11,14],PLK=[0,3,6,8,11,14];let si=Q.has('style')?+Q.get('style'):Math.random()*STY.length|0,bar=0,st=0,nextT=0,gB=0,sb=0,bars=24;const dropQ=[];styleName=STY[si].n;
 function audioInit(){if(AC){if(AC.state!=='running')AC.resume();return}
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(_){return}
@@ -335,13 +342,34 @@ function sched(){if(!AC||AC.state!=='running')return;
    if(p%4===2){noise(t,.16,.06,panR,6500);if(!brk)tone(mtof(ch.r),t,.22,'sawtooth',.11,lpB,.004)}
    noise(t,.03,.014,panL,10000);
    if(p===3||p===11||(bar%2&&p===6)||(full&&p===14))ch.v.forEach(m=>tone(mtof(m),t,.16,'sawtooth',.028,lpS,.003,0,.3,.15))}
-  else{ // AFROBEATS: bouncy kick, rim, congas, highlife guitar
+  else if(si===3){ // AFROBEATS: bouncy kick, rim, congas, highlife guitar
    if(drop&&(p===0||p===6||p===10))K(.5);
    if(!intro&&(p===4||p===12)){noise(t,.05,.12,mus,3200,'bandpass');if(p===12)noise(t,.12,.1,mus,1500,'bandpass')}
    noise(t,.035,p%4===2?.045:.02,panR,8000);
    if(!intro&&[2,7,15].includes(p))tone(p===7?220:320,t,.12,'sine',.12,panL,.003,p===7?190:280);
    if(!brk&&[0,3,6,10,13].includes(p))tone(mtof(ch.r+([0,7,12,7,0][[0,3,6,10,13].indexOf(p)])),t,.24,'sine',.24,duck,.004);
    if([1,3,6,9,11,14].includes(p))tone(mtof(pick(ch.v)+12),t,.14,'triangle',.03,lpK,.003,0,.2,.12)}
+  else if(si===4){ // JERSEY CLUB: bouncy kick runs, claps, squeaks
+   if(drop&&[0,4,8,10,12,14].includes(p))K(.5);
+   if(!intro&&(p===4||p===12)){noise(t,.12,.15,mus,1600,'bandpass');noise(t+.015,.09,.08,mus,2800,'bandpass')}
+   if(!intro&&(p===3||p===11)&&bar%2)noise(t,.07,.06,panR,4200,'bandpass',6500);
+   if(p%2===0)noise(t,.03,.025,panL,9500);
+   if(!brk&&(p===0||p===8)){const f=mtof(ch.r);tone(f*2,t,.4,'sine',.28,duck,.003,f)}
+   if(p===0||p===6||p===10)ch.v.forEach(m=>tone(mtof(m),t,.22,'sawtooth',.02,lpS,.004,0,.35))}
+  else if(si===5){ // DISCO FUNK: octave bass, open hats, string stabs, guitar scratch
+   if(drop&&p%4===0)K(.5);
+   if(!intro&&(p===4||p===12))noise(t,.14,.14,mus,1800,'bandpass');
+   if(p%4===2)noise(t,.18,.06,panR,7000);
+   if(p%2===1)noise(t,.025,.04,panL,3000,'bandpass');
+   if(!brk&&p%2===0)tone(mtof(ch.r+(p%4===2?12:0)),t,.16,'sawtooth',.1,lpB,.004);
+   if(p===2||p===10||(full&&p===7))ch.v.forEach(m=>tone(mtof(m),t,.3,'sawtooth',.022,lpS,.02,0,.4,.1))}
+  else{ // DANCEHALL: riddim kick, rimshots, offbeat skank
+   if(drop&&[0,3,8,11].includes(p))K(.5);
+   if(!intro&&(p===4||p===12))noise(t,.1,.14,mus,2000,'bandpass');
+   if(!intro&&(p===6||p===14))noise(t,.04,.1,mus,3500,'bandpass');
+   noise(t,.03,p%2?.02:.03,panR,9000);
+   if(!brk&&[0,3,8,11].includes(p))tone(mtof(ch.r),t,.3,'sine',.26,duck,.004);
+   if(p%4===2)ch.v.forEach(m=>tone(mtof(m+12),t,.1,'triangle',.028,lpK,.002,0,.25,.1))}
   if(drop&&bb%4===3&&(p===2||p===10))tone(mtof(ch.v[p===2?3:2]),t,.2,'sawtooth',.09,fmt,.01,0,.35,.25); // vocal chop 'ah'
   if(brk)tone(mtof(ch.v[st%4]+24),t,sd*1.5,'sine',.03,duck,.005,0,.3,.35); // breakdown arp
   if(drop&&bb%8===7&&p>=12&&Math.random()<.7)tone(mtof(ch.r+24+[0,3,5,7][p-12]),t,.08,'square',.025,lpK,.002); // random fill
@@ -350,7 +378,7 @@ function sched(){if(!AC||AC.state!=='running')return;
   if(last&&p===0)noise(t,sd*16,.12,mus,300,'lowpass',9000);                               // riser
   nextT+=sd;st++;
   if(st%16===0){bar++;if(si===2)lpS.frequency.setValueAtTime(1700+800*Math.sin(bar*.7),nextT);
-   if(++sb>=bars){sb=0;bars=pick([16,24,24,32]);si=pick([0,1,2,3].filter(i=>i!==si));tr=pick([-2,0,0,1,2]);noise(nextT,1.4,.2,mus,5000);onStyle();return}}}}
+   if(++sb>=bars){sb=0;bars=pick([16,24,24,32]);si=pick(STY.map((_,i)=>i).filter(i=>i!==si));tr=pick([-2,0,0,1,2]);noise(nextT,1.4,.2,mus,5000);onStyle();return}}}}
 const SFX=[t=>{tone(880,t,.12,'sine',.2,sfxB,.002,1760);tone(1320,t+.06,.15,'sine',.12,sfxB)},
  t=>[76,79,83,88].forEach((m,i)=>tone(mtof(m),t+i*.07,.5,'triangle',.12,sfxB)),
  t=>[0,4,7].forEach(d=>tone(mtof(62+d),t,.9,'sawtooth',.06,sfxB,.02,mtof(74+d))),
@@ -496,8 +524,14 @@ const HYPE=[()=>'Hands up everybody! 🙌',()=>'Who is ready to dance?! 💃',()
  ()=>'Type !dance in the chat to switch your moves!',()=>'VIP is open! 10 coins and you are in 💎',()=>'Everybody jump jump jump! 🔥',()=>'Say hi in the chat! 👋',
  ()=>'Who wants the stage with me? 99 coins! 🎤',()=>'Let me see those moves! 🕺',()=>king?'Make some noise for '+king.n+'! 👑':null,()=>lastJoin?'Welcome '+lastJoin+'! Come dance! 👋':null,
  ()=>'Send a love letter: type @name and your message 💌',()=>'Left! Right! Now spin! 🌀'];
+let djVoice=null;
+function voices(){return window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[]}
+function pickVoice(){const vs=voices();if(!vs.length)return;if(S.voice){djVoice=vs.find(v=>v.name===S.voice)||null;if(djVoice)return}
+ for(const r of[/(Jenny|Aria|Ana|Michelle|Emma|Ava).*(Natural|Neural)/i,/(Ava|Zoe|Samantha|Allison|Nicky).*(Premium|Enhanced)/i,/Google US English/i,/Samantha|Nicky|Ava|Allison|Zira|Karen|Tessa|Moira|female/i])
+  {const v=vs.find(v=>r.test(v.name));if(v){djVoice=v;return}}djVoice=vs[0]}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function djSay(t){if(!t||!dj)return;bubble(dj,t,4.5);handsUntil=clock.elapsedTime+2.5;
- if(voiceOn&&window.speechSynthesis&&AC&&!muted)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?'@-]/gu,'').replace(/!dance/,'exclamation dance'));u.lang='en-US';u.rate=1.06;u.pitch=1.15;speechSynthesis.speak(u)}catch(_){}}
+ if(voiceOn&&window.speechSynthesis&&AC&&!muted)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?'@-]/gu,'').replace(/!dance/,'exclamation dance'));if(djVoice)u.voice=djVoice;u.lang=djVoice?djVoice.lang:'en-US';u.rate=1.04;u.pitch=djVoice&&/natural|neural|premium|enhanced/i.test(djVoice.name)?1.2:1.4;speechSynthesis.speak(u)}catch(_){}}
 function hypeTick(now){if(now>hypeAt){hypeAt=now+R(22,38);let t=null;for(let k=0;k<5&&!t;k++)t=pick(HYPE)();djSay(t);if(Math.random()<.5)focus({shot:'DJ',d:3})}
  if(AC&&dropQ.length&&dropQ[0]<=AC.currentTime){dropQ.shift();djSay(pick(['DROP IT! 🔥','Here we go!! 🙌','JUMP! 💥','Everybody on the floor! 💃']));burst(0,4,-6,80,[0xffffff,C.cy,C.mag,C.gold],7,3,1.2)}}
 $('voice').addEventListener('pointerdown',e=>{e.stopPropagation();voiceOn=!voiceOn;try{localStorage.setItem('vcv',voiceOn?'1':'0')}catch(_){}$('voice').style.opacity=voiceOn?1:.4;if(voiceOn)djSay('Hello club! 🎤')});
@@ -530,11 +564,14 @@ function connect(){clearTimeout(retry);if(ws){ws.onclose=null;try{ws.close()}cat
 
 /* ---------- setup ---------- */
 let pend=null;const SET=$('set');
-function openSet(){$('su').value=S.user||'selfcareera369';$('sd').value=S.dj||'THE SELF CARE ERA';$('sp').value=S.prov||'euler';$('sk').value=S.key||'';$('pv').src=S.photo||'';SET.hidden=false}
+function fillVoices(){const sel=$('sv');sel.replaceChildren();const o=document.createElement('option');o.value='';o.textContent='Auto (best cute voice)';sel.append(o);
+ for(const v of voices()){const x=document.createElement('option');x.value=v.name;x.textContent=v.name+(/natural|neural|premium|enhanced/i.test(v.name)?' ⭐':'');sel.append(x)}sel.value=S.voice||''}
+function openSet(){fillVoices();$('su').value=S.user||'selfcareera369';$('sd').value=S.dj||'THE SELF CARE ERA';$('sp').value=S.prov||'euler';$('sk').value=S.key||'';$('pv').src=S.photo||'';SET.hidden=false}
 $('sf').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;
  const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);pend=c.toDataURL('image/jpeg',.85);$('pv').src=pend;URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)});
-SET.addEventListener('submit',ev=>{ev.preventDefault();S={user:$('su').value.trim().replace(/^@/,''),dj:$('sd').value.trim()||'DJ',prov:$('sp').value,key:$('sk').value.trim(),photo:pend||S.photo||''};
- try{localStorage.setItem('vc',JSON.stringify(S))}catch(_){toast('PHOTO TOO BIG','try another photo','#FF2E88')}SET.hidden=true;audioInit();buildDJ();connect();wake()});
+SET.addEventListener('submit',ev=>{ev.preventDefault();S={voice:$('sv').value,user:$('su').value.trim().replace(/^@/,''),dj:$('sd').value.trim()||'DJ',prov:$('sp').value,key:$('sk').value.trim(),photo:pend||S.photo||''};
+ try{localStorage.setItem('vc',JSON.stringify(S))}catch(_){toast('PHOTO TOO BIG','try another photo','#FF2E88')}SET.hidden=true;audioInit();buildDJ();pickVoice();connect();wake()});
+$('tv').addEventListener('click',()=>{audioInit();S.voice=$('sv').value;pickVoice();const was=voiceOn;voiceOn=true;djSay('Hey cuties! Who is ready to dance? 💃');voiceOn=was})
 
 /* ---------- input ---------- */
 let wl=null;function wake(){if('wakeLock' in navigator&&!wl)navigator.wakeLock.request('screen').then(l=>{wl=l;l.onrelease=()=>wl=null}).catch(()=>{})}
