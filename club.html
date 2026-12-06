@@ -786,12 +786,12 @@ function pickVoice(){const vs=voices();if(!vs.length)return;if(S.voice){djVoice=
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 /* ---------- natural DJ voice: Chatterbox clips (if published) → Kokoro neural TTS in the browser → browser voice ---------- */
 const VBASE='https://huggingface.co/datasets/AiAutomation/velvet-club-voice/resolve/main/',normV=t=>String(t).toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
-let clips=null,kokoro=null,kState='off',vQ=[],vBusy=false;
+let clips=null,kokoro=null,kState='off',vQ=[],vBusy=false,kPend='';
 fetch(VBASE+'lines.json').then(r=>r.ok?r.json():null).then(L=>{if(L){clips={};for(const k in L)clips[normV(L[k])]=k}}).catch(()=>{});
 const MOBILE=/iPhone|iPad|Android/i.test(navigator.userAgent);
 const useAI=()=>(S.voice||(MOBILE?'':'k:af_heart')).startsWith('k:');
 async function loadKokoro(){if(kState!=='off')return;kState='loading';try{const m=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1/+esm');
- kokoro=await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});kState='ready';feed('🎤 Natural DJ voice is ready')}catch(e){kState='fail';console.warn('Kokoro voice unavailable',e)}}
+ kokoro=await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});kState='ready';feed('🎤 Natural DJ voice is ready');if(kPend){vQ.push({text:kPend});kPend='';nextVoice()}}catch(e){kState='fail';console.warn('Kokoro voice unavailable',e)}}
 function playVoiceBuf(buf){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;g.gain.value=1.4;s.connect(g);g.connect(sfxB);
  mus.gain.setTargetAtTime(.38,AC.currentTime,.12);s.onended=()=>{mus.gain.setTargetAtTime(musBase,AC.currentTime,.4);vBusy=false;nextVoice()};s.start()}
 async function nextVoice(){if(vBusy||!vQ.length||!AC)return;vBusy=true;const j=vQ.shift();
@@ -799,10 +799,10 @@ async function nextVoice(){if(vBusy||!vQ.length||!AC)return;vBusy=true;const j=v
   else{const a=await kokoro.generate(j.text,{voice:(S.voice||'k:af_heart').slice(2)});buf=AC.createBuffer(1,a.audio.length,a.sampling_rate);buf.getChannelData(0).set(a.audio)}playVoiceBuf(buf)}
  catch(e){vBusy=false;setTimeout(nextVoice,50)}}
 function speakNatural(text){if(!AC||muted)return false;const key=clips&&clips[normV(text)];
- if(key){vQ.push({url:VBASE+key+'.mp3'})}else if(useAI()&&kState==='ready'){vQ.push({text})}else return false;if(vQ.length>2)vQ.splice(0,vQ.length-2);nextVoice();return true}
+ if(key){vQ.push({url:VBASE+key+'.mp3'})}else if(useAI()&&kState==='ready'){vQ.push({text})}else if(useAI()&&kState!=='fail'){kPend=text;return true}else return false;if(vQ.length>2)vQ.splice(0,vQ.length-2);nextVoice();return true}
 function djSay(t){if(!t||!dj)return;bubble(dj,t,4.5);handsUntil=clock.elapsedTime+2.5;
  const clean=String(t).replace(/[^\p{L}\p{N}\s.,!?'@-]/gu,'').trim();if(voiceOn&&speakNatural(clean))return;
- if(voiceOn&&window.speechSynthesis&&AC&&!muted)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?'@-]/gu,'').replace(/!dance/,'exclamation dance'));if(djVoice)u.voice=djVoice;u.lang=djVoice?djVoice.lang:'en-US';u.rate=1.04;u.pitch=djVoice&&/natural|neural|premium|enhanced/i.test(djVoice.name)?1.2:1.4;speechSynthesis.speak(u)}catch(_){}}
+ if(voiceOn&&window.speechSynthesis&&AC&&!muted)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?'@-]/gu,'').replace(/!dance/,'exclamation dance'));if(djVoice)u.voice=djVoice;u.lang=djVoice?djVoice.lang:'en-US';u.rate=1;u.pitch=1.05;speechSynthesis.speak(u)}catch(_){}}
 function hypeTick(now){if(now>hypeAt&&CFG.hypeOn){hypeAt=now+CFG.hypeSec*R(.8,1.2);let t=null;for(let k=0;k<5&&!t;k++)t=pick(HYPE)();djSay(t);if(Math.random()<.5)focus({shot:'DJ',d:3})}
  if(AC&&dropQ.length&&dropQ[0]<=AC.currentTime){dropQ.shift();choreoUntil=now+60/STY[si].bpm*16;puff(-7,-7,4);puff(7,-7,4);flames();djSay(pick(['DROP IT! 🔥','Here we go!! 🙌','JUMP! 💥','Everybody on the floor! 💃']));burst(0,4,-6,80,[0xffffff,C.cy,C.mag,C.gold],7,3,1.2)}}
 $('voice').addEventListener('pointerdown',e=>{e.stopPropagation();voiceOn=!voiceOn;try{localStorage.setItem('vcv',voiceOn?'1':'0')}catch(_){}$('voice').style.opacity=voiceOn?1:.4;if(voiceOn)djSay('Hello club! 🎤')});
