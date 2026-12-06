@@ -37,6 +37,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 .pol i{position:absolute;left:3px;right:3px;bottom:2px;font:700 8.5px system-ui;color:#2a1838;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .pol .av{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;border:2px solid #FF2E88;object-fit:cover}
 @keyframes polIn{from{transform:translateY(-14px);opacity:0}}
+#next{position:absolute;top:calc(15% + 208px);left:50%;transform:translateX(-50%);font-size:11px;padding:4px 10px;background:rgba(11,6,32,.75);border:1px solid var(--lime);color:var(--lime);white-space:nowrap;opacity:0;transition:opacity .6s}#next.on{opacity:1}
 #hint{position:absolute;top:62%;left:8%;right:8%;font-size:12px;line-height:1.5;text-shadow:0 2px 0 #000,0 0 10px var(--mag);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.07)}}
 #fs{position:absolute;top:calc(15% + 78px);right:10px;pointer-events:auto;font-size:16px;width:40px;height:32px;border:1.5px solid var(--gold);background:rgba(11,6,32,.78);color:var(--ink)}
@@ -55,7 +56,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <div id="hud">
  <div id="bar"><span id="sec" class="cut">THE CLUB</span><span id="king" class="cut">👑 BE THE FIRST</span></div>
  <div id="tiers"><i class="cut" style="color:var(--cy)"><b>🌹 1+ DANCE FLOOR</b></i><i class="cut" style="color:var(--gold)"><b>10+ VIP</b></i><i class="cut" style="color:var(--mag)"><b>99+ STAGE</b></i><i class="cut" style="color:var(--lime)"><b>500+ BIG SCREEN</b></i></div>
- <div id="likes" class="cut"><u></u><b>❤️ 0 / 500 → LIKE PARTY</b></div><div id="feed"></div><div id="gal"></div><div id="strip"></div><div id="toast"></div><div id="panel" class="cut"><div id="pt"></div><div id="pbar"><i id="pa"></i><i id="pbb"></i></div><div id="pl"></div></div><div id="hint"></div>
+ <div id="likes" class="cut"><u></u><b>❤️ 0 / 500 → LIKE PARTY</b></div><div id="feed"></div><div id="gal"></div><div id="strip"></div><div id="toast"></div><div id="next" class="cut"></div><div id="panel" class="cut"><div id="pt"></div><div id="pbar"><i id="pa"></i><i id="pbb"></i></div><div id="pl"></div></div><div id="hint"></div>
  <button id="mute" class="cut" aria-label="Mute music">🔊</button><button id="voice" class="cut" aria-label="DJ voice on or off">🎤</button><button id="fs" class="cut" aria-label="Full screen">⛶</button>
 </div>
 <form id="set" hidden><h1>VELVET CLUB</h1>
@@ -735,9 +736,8 @@ EVENTS.push(
  ['SPIN PARTY',()=>{for(let w=0;w<4;w++)later(w*1.5,()=>{const n=clock.elapsedTime;for(const a of roster())a.c.userData.spinT=n+R(0,.4)});djSay('Everybody spin! 🌀')}],
  ['FREEZE!',()=>{freezeUntil=clock.elapsedTime+5.5;djSay('FREEZE! 🥶');setTimeout(()=>djSay('...and DANCE! 💃'),5600)}]);
 const EW={'BLACKOUT… DROP!':0,'CONFETTI CANNON':2,'DANCER OF THE MOMENT':3,'SNOW STORM':1,'LASER SHOW':1,'HEART RAIN':2,'DJ SHOUT-OUT':2,'CRUSH ALERT':4,'MEXICAN WAVE':3,'SPIN PARTY':3,'FREEZE!':2};
-function randomEvent(){const tot=EVENTS.reduce((a,e)=>a+(EW[e[0]]||1),0);
- for(let k=0;k<6;k++){let r=Math.random()*tot,e;for(e of EVENTS){r-=EW[e[0]]||1;if(r<=0)break}
-  if(e[1]()===false)continue;if(!['DANCER OF THE MOMENT','CRUSH ALERT'].includes(e[0]))toast('🎲 RANDOM EVENT',e[0],'#B6FF3B');return}}
+function randomEvent(){for(let k=0;k<6;k++){let e=nextEv;nextEv=null;if(!e||k>0){const L=EVENTS.filter(x=>!recentEv.includes(x[0]));e=pick(L.length?L:EVENTS)}
+  if(e[1]()===false)continue;recentEv.push(e[0]);while(recentEv.length>5)recentEv.shift();if(!['DANCE OF THE MOMENT','DANCER OF THE MOMENT','CRUSH ALERT'].includes(e[0]))toast('🎲 RANDOM EVENT',e[0],'#B6FF3B');return}}
 function eventsTick(now,dt){if(now>evAt){evAt=now+R(16,22);randomEvent()}
  if(now<snowUntil)for(let i=0;i<4;i++)emit(R(-12,12),11,R(-8,12),R(-.3,.3),-R(1.5,3),R(-.3,.3),pick([0xffffff,0xb8e6ff,0xd9c2ff]),5);
  spotCone.visible=!battle&&!!(spot&&now<spot.until&&spot.c.parent);if(spotCone.visible){spotCone.position.set(spot.c.position.x,12.9,spot.c.position.z);spotCone.rotation.set(0,0,0)}
@@ -745,7 +745,7 @@ function eventsTick(now,dt){if(now>evAt){evAt=now+R(16,22);randomEvent()}
  if(Math.floor(now)%25===0&&!eventsTick.t||now-eventsTick.t>25){eventsTick.t=now;feed(pick(['💬 Chat: !dance · !spin · !jump · !eat · !hug @name · @name msg = 💌 love letter','🗳️ Vote next song: !amapiano !house !reggaeton !afro !jersey !disco !dancehall','✨ Your look: !girl · !boy · !hair black / blonde / pink / blue','🏐 Type !ball to throw a beach ball · every 150 likes = new ball','🙋 Can\'t find yourself? Type !me and look for the 👇','🏊 Type !swim for the pool party · everyone gets a photo on the wall 📸']))}}
 
 /* ---------- DJ hype: talks to the crowd, everyone throws hands up ---------- */
-let handsUntil=0,hypeAt=12,voiceOn=true,lastJoin='';try{voiceOn=localStorage.getItem('vcv')!=='0'}catch(_){}
+let handsUntil=0,hypeAt=12,voiceOn=false,lastJoin='';try{voiceOn=localStorage.getItem('vcv')==='1'}catch(_){}
 const HYPE=[()=>'Hands up everybody! 🙌',()=>'Who is ready to dance?! 💃',()=>'Send a 🌹 and jump on the dance floor!',()=>'Tap tap tap! Like party at '+goal+' ❤️',
  ()=>'Type !dance in the chat to switch your moves!',()=>'VIP is open! 10 coins and you are in 💎',()=>'Everybody jump jump jump! 🔥',()=>'Say hi in the chat! 👋',
  ()=>'Who wants the stage with me? 99 coins! 🎤',()=>'Let me see those moves! 🕺',()=>king?'Make some noise for '+king.n+'! 👑':null,()=>lastJoin?'Welcome '+lastJoin+'! Come dance! 👋':null,
@@ -1194,6 +1194,22 @@ function crownRoyal(k){if(royal&&royal.k===k)return;const old=royal&&people[roya
  holoShow(k,p.name,u.avatarUrl,'👑 '+title+' OF THE DANCE FLOOR');holoNew=clock.elapsedTime+15;focus({c,d:6,lbl:'👑 '+title});burst(0,3.5,2.25,60,[C.gold,C.mag,0xffd9ec],3,1.5,2)}
 function royalTick(now){royalCone.visible=!!royal;if(!royal)return;const p=people[royal.k];if(!p){royal=null;return}const c=p.c,u=c.userData;
  u.royal=true;u.crown.visible=true;c.position.x=0;c.position.z=2.25;u.baseY=.35;u.baseRot=0}
+/* ---------- the club changes completely over time: 5 worlds, no two sessions look the same ---------- */
+const WORLDS=[{n:'NEON NIGHT',bg:0x07031a,fog:0x0b0620,wall:0x1a0d33,floor:0x140a2a,hemi:[0x6a4cff,0x120820],pal:[C.mag,C.cy,C.gold,C.vio]},
+ {n:'SUNSET BEACH',bg:0x2a0f1e,fog:0x5a2a3a,wall:0x4a2030,floor:0x6a4a3a,hemi:[0xffb36b,0x3a1a2a],pal:[0xff7a45,0xffc94a,0xff5fa2,0x22e4ff]},
+ {n:'ICE PALACE',bg:0x0a1a2e,fog:0x1a3a5a,wall:0x2a4a6e,floor:0x3a5a7e,hemi:[0xbfefff,0x1a2a4a],pal:[0xbfefff,0x22e4ff,0xffffff,0xd9c2ff]},
+ {n:'JUNGLE PARTY',bg:0x061a10,fog:0x0e2a1a,wall:0x143a24,floor:0x1a3020,hemi:[0x6aff9a,0x0a1a10],pal:[0x2fbf71,0xb6ff3b,0xffc94a,0xff5fa2]},
+ {n:'GALAXY',bg:0x02010a,fog:0x0a0420,wall:0x100828,floor:0x0c0620,hemi:[0x8a5cff,0x05020f],pal:[0x8a5cff,0xff2e88,0x22e4ff,0xffffff]}];
+let world=0,worldAt=600;if(Q.has('evtest'))window.__w=i=>setWorld(i);
+function setWorld(i){world=i;const W=WORLDS[i];scene.background.setHex(W.bg);scene.fog.color.setHex(W.fog);wallM.color.setHex(W.wall);fl.material.color.setHex(W.floor);
+ hemi.color.setHex(W.hemi[0]);hemi.groundColor.setHex(W.hemi[1]);pls.forEach((l,k)=>l.color.setHex(W.pal[k]));beams.forEach((b,k)=>b.material.color.setHex(W.pal[k]));PAL.forEach((c,k)=>c.setHex(W.pal[k%4]));
+ toast('🌍 NEW WORLD',W.n,'#B6FF3B');feed('🌍 The club just turned into '+W.n+'!');puff(-7,-7,5);puff(7,-7,5)}
+function worldTick(now){if(now>worldAt){worldAt=now+R(420,720);setWorld(pick(WORLDS.map((_,k)=>k).filter(k=>k!==world)))}}
+/* ---------- "coming up" panel: random events announced a few seconds before they happen ---------- */
+const recentEv=[];let nextEv=null;
+function upcoming(now){if(!nextEv){const tot=EVENTS.filter(e=>!recentEv.includes(e[0])).reduce((a,e)=>a+(EW[e[0]]||1),0);let r=Math.random()*tot;
+  for(const e of EVENTS){if(recentEv.includes(e[0]))continue;r-=EW[e[0]]||1;if(r<=0){nextEv=e;break}}}
+ const el=$('next');if(nextEv&&evAt-now<12&&evAt>now){el.textContent='🎲 COMING UP: '+nextEv[0]+' · '+Math.ceil(evAt-now)+'s';el.classList.add('on')}else el.classList.remove('on')}
 /* ---------- TikTok LIVE connection (direct, no server) ---------- */
 let ws=null,retry=null,connected=false,stat='TRIPLE-TAP TOP-LEFT FOR SETUP';const seen=new Set();
 function find(o,keys,d=0){if(!o||typeof o!=='object'||d>6)return;for(const k of keys)if(o[k]!=null&&typeof o[k]!=='object')return o[k];
@@ -1252,7 +1268,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta()),now=clock
  ball.rotation.y+=dt*.25;plat.forEach(p=>p.rotation.y-=dt*2.2);leds.forEach((l,i)=>l.visible=Math.sin(now*3+i)>-.3);
  signs.forEach((s,i)=>s.material.opacity=.75+.25*Math.sin(now*3+i));
  djDance(beat);for(const k in people){const c=people[k].c;aiTick(c,now,dt);dance(c,beat,now)}NPC.forEach(c=>{aiTick(c,now,dt);dance(c,beat,now,.85)});
- partUpdate(dt);heartsUpdate(dt,now);walkersUpdate(dt,beat,now);joinAcc+=dt;if(joinAcc>(joinQ.length>8?.4:1.2)&&joinQ.length){joinAcc=0;spawnWalker(now)}flightsUpdate(now);bubblesTick(now);eventsTick(now,dt);hypeTick(now);interTick(now,dt);couplesTick(now);storyTick(now);circleTick(now,dt);popsTick(now,dt);royalTick(now);holoTick(now);poolTick(now,dt);marksTick(now);separate();ballsTick(now,dt);agents().forEach(swayTick);swayTick(dj);foodTick(now);snapTick(now,dt,beat);smokeTick(now,dt);director(now,dt);
+ partUpdate(dt);heartsUpdate(dt,now);walkersUpdate(dt,beat,now);joinAcc+=dt;if(joinAcc>(joinQ.length>8?.4:1.2)&&joinQ.length){joinAcc=0;spawnWalker(now)}flightsUpdate(now);bubblesTick(now);eventsTick(now,dt);hypeTick(now);interTick(now,dt);couplesTick(now);storyTick(now);circleTick(now,dt);popsTick(now,dt);worldTick(now);upcoming(now);royalTick(now);holoTick(now);poolTick(now,dt);marksTick(now);separate();ballsTick(now,dt);agents().forEach(swayTick);swayTick(dj);foodTick(now);snapTick(now,dt,beat);smokeTick(now,dt);director(now,dt);
  boothTick(now,dt,beat,ph);festTick(now,beat,ph);scrAcc+=dt;if(scrAcc>.066){scrAcc=0;drawScreen(now,beat,ph);drawDash(now,beat,ph)}
  renderer.render(scene,cam)});
 buildDJ();document.fonts&&document.fonts.ready.then(()=>buildDJ());
